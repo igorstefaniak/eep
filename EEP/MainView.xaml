@@ -1,0 +1,527 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="EEP.MainView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:EEP.Controls"
+    xmlns:local="using:EEP"
+    xmlns:tabular="using:Microsoft.UI.Xaml.Controls.Tabular"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:not_win="http://uno.ui/not_win"
+    mc:Ignorable="d not_win">
+
+    <!-- Na Windows tło jest przezroczyste, bo okno maluje Mica. Skia Mica nie zna - tam jednolite tło motywu. -->
+    <Grid not_win:Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+        <Grid.RowDefinitions>
+            <!-- Pasek tytułu -->
+            <RowDefinition Height="Auto" />
+            <!-- Wstążka -->
+            <RowDefinition Height="Auto" />
+            <!-- Zawartość aplikacji -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <controls:AppTitleBar x:Name="TitleBarRow" Title="Elektroniczna Ewidencja Przychodów" />
+
+        <!--
+            Wstążka w układzie Office (wzór: Neseser MainView): nad spodem paska siedzą
+            zakładki, a pod nimi powierzchnia z poleceniami wybranej zakładki.
+        -->
+        <Grid Grid.Row="1" Margin="12,0,12,8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid x:Name="TabStrip" Margin="4,0,0,2">
+
+                <StackPanel x:Name="RibbonTabs"
+                            Orientation="Horizontal"
+                            Spacing="2">
+
+                    <RadioButton x:Name="HomeTab"
+                                 Style="{StaticResource RibbonTabStyle}"
+                                 GroupName="RibbonTabs"
+                                 Content="Strona główna"
+                                 IsChecked="True"
+                                 Checked="RibbonTab_Checked" />
+
+                    <RadioButton x:Name="DataTab"
+                                 Style="{StaticResource RibbonTabStyle}"
+                                 GroupName="RibbonTabs"
+                                 Content="Dane"
+                                 Checked="RibbonTab_Checked" />
+
+                    <RadioButton x:Name="HelpTab"
+                                 Style="{StaticResource RibbonTabStyle}"
+                                 GroupName="RibbonTabs"
+                                 Content="Pomoc"
+                                 Checked="RibbonTab_Checked" />
+
+                </StackPanel>
+
+                <!--
+                    Kreski należą do paska, nie do zakładek - tylko tak mogą przejechać
+                    z jednej zakładki na drugą i zmienić długość. Szara pokazuje najechaną
+                    zakładkę, akcentowa - wybraną. Pozycję i długość obu ustawia kod.
+                -->
+                <Border x:Name="HoverIndicator"
+                        Width="0"
+                        Height="{StaticResource RibbonTabIndicatorHeight}"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        CornerRadius="1"
+                        Opacity="0"
+                        IsHitTestVisible="False"
+                        Background="{ThemeResource TextFillColorTertiaryBrush}">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="HoverIndicatorTransform" />
+                    </Border.RenderTransform>
+                </Border>
+
+                <Border x:Name="SelectionIndicator"
+                        Width="0"
+                        Height="{StaticResource RibbonTabIndicatorHeight}"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        CornerRadius="1"
+                        IsHitTestVisible="False"
+                        Background="{ThemeResource AccentFillColorDefaultBrush}">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="SelectionIndicatorTransform" />
+                    </Border.RenderTransform>
+                </Border>
+
+            </Grid>
+
+            <Border x:Name="RibbonSurface"
+                    Grid.Row="1"
+                    MinHeight="96"
+                    Padding="8,6"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{ThemeResource OverlayCornerRadius}">
+
+                <!-- Polecenia zakładki "Strona główna". -->
+                <StackPanel x:Name="HomePanel"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="4">
+                    <AppBarButton Icon="Document" Label="Nowy" Click="New_Click" />
+                    <AppBarButton Icon="OpenFile" Label="Otwórz" Click="Open_Click" />
+                    <AppBarButton Icon="Save" Label="Zapisz XML" Width="80" Click="Save_Click" />
+                    <AppBarSeparator />
+                    <AppBarButton Icon="Add" Label="Dodaj wiersz" Width="80" Click="AddRow_Click" />
+                    <AppBarButton x:Name="DeleteRowButton" Icon="Delete" Label="Usuń wiersz" Width="80"
+                                  IsEnabled="False" Click="DeleteRow_Click" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!--
+            Zakładka "Dane" w układzie ustawień z Neseser (SettingsView): po lewej
+            panel z działami, po prawej pola wybranego działu. Wstążka wtedy znika.
+        -->
+        <NavigationView x:Name="DataPage"
+                        Grid.Row="2"
+                        Visibility="Collapsed"
+                        PaneDisplayMode="Left"
+                        OpenPaneLength="240"
+                        IsSettingsVisible="False"
+                        IsPaneToggleButtonVisible="False"
+                        IsBackButtonVisible="Collapsed"
+                        SelectionChanged="DataNav_SelectionChanged">
+
+            <!-- Pola mają leżeć na tle okna - zdejmujemy tło i ramkę treści NavigationView. -->
+            <NavigationView.Resources>
+                <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
+                <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+            </NavigationView.Resources>
+
+            <NavigationView.MenuItems>
+
+                <NavigationViewItem x:Name="MojeDaneItem"
+                                    Content="Moje dane"
+                                    IsSelected="True">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE77B;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+
+                <NavigationViewItem x:Name="UrzedoweItem"
+                                    Content="Dane urzędowe">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE825;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+
+            </NavigationView.MenuItems>
+
+            <ScrollViewer Padding="36,4,36,28" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12">
+
+                    <TextBlock x:Name="DataTitle"
+                               Text="Moje dane"
+                               Style="{ThemeResource TitleTextBlockStyle}"
+                               Margin="0,0,0,8" />
+
+                    <!-- Moje dane: podatnik (Podmiot1) -->
+                    <StackPanel x:Name="MojeDanePage" Spacing="12">
+                        <ToggleSwitch x:Name="OsobaFizycznaSwitch" Header="Osoba fizyczna"
+                                      OnContent="Tak" OffContent="Nie - inny podmiot"
+                                      IsOn="{x:Bind Doc.OsobaFizyczna, Mode=TwoWay}"
+                                      Toggled="OsobaFizyczna_Toggled" />
+                        <!-- Same cyfry: wklejony "PL 526-104-08-28" zostaje jako 5261040828. -->
+                        <TextBox Header="NIP" Width="200" HorizontalAlignment="Left" PlaceholderText="10 cyfr"
+                                 controls:FiltrWpisu.Znaki="0-9" controls:FiltrWpisu.Max="10"
+                                 Text="{x:Bind Doc.Nip, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <StackPanel x:Name="OsobaFizycznaFields" Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBox Header="Imię" Width="200"
+                                         controls:FiltrWpisu.Znaki="\p{L} '.-" controls:FiltrWpisu.Max="30"
+                                         Text="{x:Bind Doc.Imie, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBox Header="Nazwisko" Width="288"
+                                         controls:FiltrWpisu.Znaki="\p{L} '.-" controls:FiltrWpisu.Max="81"
+                                         Text="{x:Bind Doc.Nazwisko, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <controls:DataBox Header="Data urodzenia" Width="200" HorizontalAlignment="Left"
+                                              Text="{x:Bind Doc.DataUrodzenia, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <TextBox x:Name="PelnaNazwaBox" Header="Pełna nazwa" Width="500" HorizontalAlignment="Left" MaxLength="240"
+                                 Visibility="Collapsed"
+                                 Text="{x:Bind Doc.PelnaNazwa, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBox Header="E-mail (opcjonalnie)" Width="288"
+                                     Text="{x:Bind Doc.Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Header="Telefon (opcjonalnie)" Width="200"
+                                     controls:FiltrWpisu.Znaki="0-9 +()-" controls:FiltrWpisu.Max="16"
+                                     Text="{x:Bind Doc.Telefon, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <ToggleSwitch Header="Metoda kasowa PIT" OnContent="Tak" OffContent="Nie"
+                                      IsOn="{x:Bind Doc.KasowyPit, Mode=TwoWay}" />
+                    </StackPanel>
+
+                    <!-- Dane urzędowe: nagłówek pliku (Naglowek) -->
+                    <StackPanel x:Name="UrzedowePage" Spacing="12" Visibility="Collapsed">
+                        <!-- Kolejność pozycji = wartość CelZlozenia. -->
+                        <ComboBox Header="Cel złożenia" Width="250"
+                                  SelectedIndex="{x:Bind Doc.CelZlozenia, Mode=TwoWay}">
+                            <x:String>0 - na żądanie</x:String>
+                            <x:String>1 - po raz pierwszy</x:String>
+                            <x:String>2 - korekta</x:String>
+                        </ComboBox>
+
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <controls:DataBox Header="Okres od" Width="200"
+                                              Text="{x:Bind Doc.DataOd, Mode=TwoWay}" />
+                            <controls:DataBox Header="Okres do" Width="200"
+                                              Text="{x:Bind Doc.DataDo, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <!-- Doc.KodUrzedu ustawia kod, gdy tekst to pozycja ze słownika (UrzadBox_TextChanged). -->
+                        <AutoSuggestBox x:Name="UrzadBox" Header="Urząd skarbowy" Width="500" HorizontalAlignment="Left"
+                                        PlaceholderText="Wpisz miasto lub kod i wybierz z listy"
+                                        TextChanged="UrzadBox_TextChanged" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </NavigationView>
+
+        <!--
+            Zakładka "Pomoc": wizytówka programu jak "O programie" w Neseser (SettingsView) -
+            duże logo, przy nim nazwa, wersja i autor. Logo ma rozmiar wprost, bo plik jest większy.
+        -->
+        <StackPanel x:Name="HelpPage"
+                    Grid.Row="2"
+                    Visibility="Collapsed"
+                    Margin="36,24"
+                    Orientation="Horizontal"
+                    Spacing="20"
+                    VerticalAlignment="Top">
+
+            <Image Source="ms-appx:///Assets/logo.png"
+                   Width="72"
+                   Height="72"
+                   VerticalAlignment="Center" />
+
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="EEP – Elektroniczna Ewidencja Przychodów"
+                           Style="{ThemeResource SubtitleTextBlockStyle}" />
+
+                <TextBlock x:Name="VersionText"
+                           IsTextSelectionEnabled="True"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                <TextBlock Text="Autor: Igor Stefaniak"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Strona główna: tabela ewidencji i sumy. -->
+        <!-- Boki jak u wstążki (12), żeby tabela stała w jednej linii z jej powierzchnią. -->
+        <Grid x:Name="HomePage" Grid.Row="2" Margin="12,4,12,12" RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!--
+                Oficjalny TableView (WinAppSDK, eksperymentalny). Komórkę edytuje się
+                dwuklikiem albo F2, Enter zatwierdza, Esc anuluje. Sortowanie wyłączone:
+                kolejność w tabeli to kolejność w pliku (Lp.), w grupach po miesiącu (RowsByMonth).
+
+                Nagłówki jak w schemie: oznaczenie pola (K_1 - K_10) i jego nazwa z XSD
+                (Schemat_JPK_EWP(4)_v1-0.xsd), zawijana. Tylko K_10 ma w nagłówku samo
+                "Uwagi" - cały opis z XSD jest w podpowiedzi nagłówka.
+
+                Szerokości: MinWidth dopasowane do treści i najdłuższego słowa nazwy, a waga (N*)
+                równa MinWidth, więc wszystkie kolumny rosną proporcjonalnie z oknem. Tabela mieści
+                się bez przewijania w poziomie od ok. 970 px szerokości. Długie wartości pokazuje podpowiedź.
+            -->
+            <!--
+                TableView nie ma stopki, więc wiersz sumy siedzi pod nim we wspólnej ramce.
+                Pionowe linie siatki rysuje warstwa FooterScroller (tabela ma tylko poziome),
+                żeby szły przez całą ramkę aż do stopki.
+            -->
+            <Grid x:Name="TableFrame"
+                  BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{ThemeResource OverlayCornerRadius}"
+                  Background="{x:Bind RowsTable.Background, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="36" />
+                </Grid.RowDefinitions>
+
+                <tabular:TableView x:Name="RowsTable"
+                                   AutomationProperties.Name="Wiersze ewidencji przychodów"
+                                   ItemsSource="{x:Bind RowsByMonth}"
+                                   IsReadOnly="False"
+                                   GridLinesVisibility="Horizontal"
+                                   BorderThickness="0"
+                                   CornerRadius="{ThemeResource OverlayCornerRadius}"
+                                   Density="Compact"
+                                   CanUserSortColumns="False"
+                                   Loaded="RowsTable_Loaded"
+                                   BeginningEdit="RowsTable_BeginningEdit"
+                                   GotFocus="RowsTable_GotFocus"
+                                   SelectionChanged="RowsTable_SelectionChanged">
+                    <tabular:TableView.Resources>
+                        <!-- Kompaktowo: mniejsza czcionka komórek niż domyślne 14. -->
+                        <x:Double x:Key="TableViewCellFontSize">12</x:Double>
+
+                        <!--
+                            Nagłówek kolumny: kod pola nad nazwą. Kody w jednej linii, więc od góry.
+                            Najwyżej 4 linie nazwy, żeby na wąskim oknie nagłówek nie zjadał tabeli;
+                            pełna nazwa długich kolumn jest w HeaderToolTip.
+                        -->
+                        <DataTemplate x:Key="NaglowekTemplate" x:DataType="local:NaglowekKolumny">
+                            <StackPanel VerticalAlignment="Top" Spacing="2"
+                                        AutomationProperties.Name="{x:Bind ToString()}">
+                                <TextBlock Text="{x:Bind Kod}"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           FontSize="10"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{x:Bind Nazwa}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           MaxLines="4"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </tabular:TableView.Resources>
+
+                    <!--
+                        Nagłówek miesiąca (grupy z RowsByMonth): nazwa, liczba wierszy i suma przychodu.
+                        Nagłówek to jeden pasek przez całą tabelę - AlignMonthSums wsuwa opis sumy w K_7,
+                        a kwotę w K_8, tak jak w stopce.
+                    -->
+                    <tabular:TableView.GroupHeaderTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <TextBlock VerticalAlignment="Center">
+                                    <Run Text="{Binding Key.Nazwa}" FontWeight="SemiBold" />
+                                    <Run Text="{Binding ItemCountText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </TextBlock>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Loaded="MonthSum_Loaded">
+                                    <TextBlock Text="Suma miesiąca" FontSize="11" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <!-- Krój jak suma w stopce (SumText). -->
+                                    <TextBlock Text="{Binding Key.SumaText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </tabular:TableView.GroupHeaderTemplate>
+
+                    <tabular:TableView.ColumnHeaderStyle>
+                        <Style TargetType="tabular:TableViewColumnHeader">
+                            <Setter Property="VerticalContentAlignment" Value="Top" />
+                        </Style>
+                    </tabular:TableView.ColumnHeaderStyle>
+
+                    <tabular:TableView.Columns>
+                        <tabular:TableViewTextColumn Width="46*" MinWidth="46" IsReadOnly="True"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     Binding="{Binding Lp}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_1" Nazwa="Lp." />
+                            </tabular:TableViewTextColumn.Header>
+                        </tabular:TableViewTextColumn>
+
+                        <tabular:TableViewTextColumn Width="100*" MinWidth="100"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     Binding="{Binding DataWpisu, Mode=TwoWay}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_2" Nazwa="Data wpisu" />
+                            </tabular:TableViewTextColumn.Header>
+                            <tabular:TableViewTextColumn.CellEditingTemplate>
+                                <DataTemplate x:DataType="local:EwpRow">
+                                    <controls:DataBox Text="{x:Bind DataWpisu, Mode=TwoWay}"
+                                                      AutomationProperties.Name="Data wpisu" />
+                                </DataTemplate>
+                            </tabular:TableViewTextColumn.CellEditingTemplate>
+                        </tabular:TableViewTextColumn>
+
+                        <tabular:TableViewTextColumn Width="100*" MinWidth="100"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     Binding="{Binding DataPrzychodu, Mode=TwoWay}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_3" Nazwa="Data uzyskania przychodu" />
+                            </tabular:TableViewTextColumn.Header>
+                            <tabular:TableViewTextColumn.CellEditingTemplate>
+                                <DataTemplate x:DataType="local:EwpRow">
+                                    <controls:DataBox Text="{x:Bind DataPrzychodu, Mode=TwoWay}"
+                                                      AutomationProperties.Name="Data uzyskania przychodu" />
+                                </DataTemplate>
+                            </tabular:TableViewTextColumn.CellEditingTemplate>
+                        </tabular:TableViewTextColumn>
+
+                        <tabular:TableViewTextColumn Width="100*" MinWidth="100"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     HeaderToolTip="Numer dowodu, na podstawie którego dokonano wpisu"
+                                                     CellToolTipBinding="{Binding NrDowodu}"
+                                                     Binding="{Binding NrDowodu, Mode=TwoWay}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_4" Nazwa="Numer dowodu, na podstawie którego dokonano wpisu" />
+                            </tabular:TableViewTextColumn.Header>
+                        </tabular:TableViewTextColumn>
+
+                        <tabular:TableViewTextColumn Width="110*" MinWidth="110"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     HeaderToolTip="Numer identyfikujący fakturę wystawioną przy użyciu Krajowego Systemu e-Faktur (numer KSeF)"
+                                                     CellToolTipBinding="{Binding NrKsef}"
+                                                     Binding="{Binding NrKsef, Mode=TwoWay}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_5" Nazwa="Numer identyfikujący fakturę wystawioną przy użyciu Krajowego Systemu e-Faktur (numer KSeF)" />
+                            </tabular:TableViewTextColumn.Header>
+                        </tabular:TableViewTextColumn>
+
+                        <tabular:TableViewTextColumn Width="100*" MinWidth="100"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     Binding="{Binding KodKraju, Mode=TwoWay}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_6" Nazwa="Kod kraju nadania identyfikatora podatkowego" />
+                            </tabular:TableViewTextColumn.Header>
+                        </tabular:TableViewTextColumn>
+
+                        <tabular:TableViewTextColumn x:Name="NipColumn" Width="110*" MinWidth="110"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     Binding="{Binding NipKontrahenta, Mode=TwoWay}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_7" Nazwa="Numer identyfikacji podatkowej kontrahenta" />
+                            </tabular:TableViewTextColumn.Header>
+                        </tabular:TableViewTextColumn>
+
+                        <tabular:TableViewTextColumn x:Name="KwotaColumn" Width="100*" MinWidth="100"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     Binding="{Binding Kwota, Mode=TwoWay}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_8" Nazwa="Kwota przychodu w PLN" />
+                            </tabular:TableViewTextColumn.Header>
+                        </tabular:TableViewTextColumn>
+
+                        <!--
+                            Stawka: wyświetlana jak każda kolumna tekstowa (te same odstępy),
+                            a w edycji - lista stawek dozwolonych w schemie.
+                        -->
+                        <tabular:TableViewTextColumn Width="84*" MinWidth="84"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     Binding="{Binding StawkaProcent}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_9" Nazwa="Stawka podatku dla kwoty przychodu" />
+                            </tabular:TableViewTextColumn.Header>
+                            <tabular:TableViewTextColumn.CellEditingTemplate>
+                                <DataTemplate x:DataType="local:EwpRow">
+                                    <ComboBox HorizontalAlignment="Stretch"
+                                              AutomationProperties.Name="Stawka podatku"
+                                              ItemsSource="{x:Bind Stawki}"
+                                              SelectedItem="{x:Bind Stawka, Mode=TwoWay}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <TextBlock><Run Text="{Binding}" /><Run Text="%" /></TextBlock>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </DataTemplate>
+                            </tabular:TableViewTextColumn.CellEditingTemplate>
+                        </tabular:TableViewTextColumn>
+
+                        <tabular:TableViewTextColumn Width="90*" MinWidth="90"
+                                                     HeaderTemplate="{StaticResource NaglowekTemplate}"
+                                                     HeaderToolTip="Uwagi - Podatnicy, którzy zamierzają skorzystać z przewidzianej w art. 21 ust. 1a ustawy możliwości kwartalnego wpłacania ryczałtu od przychodów ewidencjonowanych, w kolumnie „Uwagi” mogą wpisywać datę otrzymania przychodu. Podatnicy, którzy na podstawie art. 15 ust. 1a ustawy są obowiązani w prowadzonej ewidencji wyodrębnić przychody objęte odpowiednio podatkiem tonażowym albo zryczałtowanym podatkiem od wartości sprzedanej produkcji i ryczałtem od przychodów ewidencjonowanych, przychody objęte odpowiednio podatkiem tonażowym albo zryczałtowanym podatkiem od wartości sprzedanej produkcji wykazują wyłącznie w kolumnie „Uwagi”."
+                                                     CellToolTipBinding="{Binding Uwagi}"
+                                                     Binding="{Binding Uwagi, Mode=TwoWay}">
+                            <tabular:TableViewTextColumn.Header>
+                                <local:NaglowekKolumny Kod="K_10" Nazwa="Uwagi" />
+                            </tabular:TableViewTextColumn.Header>
+                        </tabular:TableViewTextColumn>
+                    </tabular:TableView.Columns>
+                </tabular:TableView>
+
+                <!-- Poziome linie siatki pod ostatnim wierszem (rysuje je DrawEmptyRows). -->
+                <Canvas x:Name="EmptyRows" IsHitTestVisible="False" />
+
+                <!-- Linia nad stopką; jej pędzel (jak linie siatki tabeli) biorą też linie siatki z kodu. -->
+                <Border x:Name="GridLine" Grid.Row="1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" />
+
+                <!--
+                    Warstwa nad tabelą (nie łapie kliknięć): pionowe linie siatki przez całą wysokość,
+                    także pod ostatnim wierszem, i stopka z sumą. Kolumny i linie robi kod (RowsTable_Loaded).
+                -->
+                <ScrollViewer x:Name="FooterScroller" Grid.RowSpan="2" IsHitTestVisible="False"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                    <Grid x:Name="RowsFooter" HorizontalAlignment="Left">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="36" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Pod K_7, w stylu nagłówka kolumny (tło dostaje w RowsTable_Loaded). -->
+                        <Border x:Name="FooterLabelCell" Grid.Row="1" Margin="0,1,1,0" Padding="8,0">
+                            <TextBlock Text="Suma przychodów" VerticalAlignment="Center"
+                                       FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </Border>
+
+                        <!-- Pod K_8. -->
+                        <TextBlock x:Name="SumText" Grid.Row="1" Margin="8,0" VerticalAlignment="Center"
+                                   FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Wcięcie jak tekst w komórkach tabeli. -->
+            <TextBlock x:Name="TotalsText" Grid.Row="1" Margin="9,0,0,0"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,63 @@
+<Project Sdk="Uno.Sdk">
+  <PropertyGroup>
+    <!-- Tylko Windows: TableView jest w WinAppSDK, Uno (Skia) go nie ma. -->
+    <TargetFrameworks>net10.0-windows10.0.26100</TargetFrameworks>
+
+    <OutputType>Exe</OutputType>
+    <UnoSingleProject>true</UnoSingleProject>
+
+    <ApplicationTitle>EEP</ApplicationTitle>
+    <ApplicationId>com.igorstefaniak.eep</ApplicationId>
+    <ApplicationPublisher>Igor Stefaniak</ApplicationPublisher>
+
+    <!--
+      Wersja jak w Neseser: {rok}-{wydanie}.{poprawka}.{rewizja a-z}, np. 26-1.0.a.
+      Do ręki są tylko te cztery części; rok nie bierze się z zegara, żeby wersja
+      znaczyła to samo przy każdej budowie.
+    -->
+    <EepYear>26</EepYear>
+    <EepMajor>1</EepMajor>
+    <EepMinor>0</EepMinor>
+    <EepRevision>a</EepRevision>
+
+    <!-- Windows zna tylko cztery liczby: litera rewizji idzie jako numer w alfabecie (a=1), ta postać to 26.1.0.1. -->
+    <_EepRevisionOrder>_abcdefghijklmnopqrstuvwxyz</_EepRevisionOrder>
+    <_EepRevisionIndex>$(_EepRevisionOrder.IndexOf('$(EepRevision)'))</_EepRevisionIndex>
+    <!-- Zła litera daje 0, a nie -1: wersji 26.1.0.-1 nie przełknie restore NuGeta i to on zgłosiłby błąd, nie na temat. -->
+    <_EepRevisionNumber Condition="$(_EepRevisionIndex) &gt; 0">$(_EepRevisionIndex)</_EepRevisionNumber>
+    <_EepRevisionNumber Condition="'$(_EepRevisionNumber)' == ''">0</_EepRevisionNumber>
+    <Version>$(EepYear).$(EepMajor).$(EepMinor).$(_EepRevisionNumber)</Version>
+    <!-- Postać dla człowieka - pokazuje ją zakładka "Pomoc"; bez skrótu commita doklejanego przez SDK. -->
+    <InformationalVersion>$(EepYear)-$(EepMajor).$(EepMinor).$(EepRevision)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+
+    <!-- Zwykły .exe, nie MSIX - tak jak w Neseser. -->
+    <WindowsPackageType>None</WindowsPackageType>
+
+    <!-- Ikona pliku EEP.exe w Eksploratorze; okno dostaje ją osobno w App.OnLaunched. -->
+    <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- Zasoby WinAppSDK są w en-us; domyślne "en" dawało ostrzeżenie PRI257. -->
+    <DefaultLanguage>en-US</DefaultLanguage>
+
+    <!-- TableView (Microsoft.UI.Xaml.Controls.Tabular) jest tylko w eksperymentalnym WinAppSDK 2.5.4+. -->
+    <WinAppSdkVersion>2.7.1-experimental</WinAppSdkVersion>
+    <!-- Runtime eksperymentalnego SDK nie jest zainstalowany w systemie - jedzie razem z programem. -->
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- CS8305 i WMC1501: API TableView jest oznaczone jako eksperymentalne - wiemy o tym. -->
+    <NoWarn>$(NoWarn);CS8305;WMC1501</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Słownik urzędów skarbowych MF; stała nazwa zasobu niezależna od nazwy pliku. -->
+    <EmbeddedResource Include="Data\KodyUrzedowSkarbowych_v8-0E.xsd" LogicalName="KodyUrzedowSkarbowych.xsd" />
+  </ItemGroup>
+
+  <Target Name="EepCheckVersion" BeforeTargets="BeforeBuild">
+    <Error Condition="$(_EepRevisionIndex) &lt; 1"
+           Text="Rewizja wersji to jedna mała litera a-z, a podano '$(EepRevision)'. Popraw EepRevision w EEP.csproj." />
+  </Target>
+</Project>

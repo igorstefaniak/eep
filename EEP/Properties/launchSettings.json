@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "EEP (WinAppSDK Unpackaged)": {
+      "commandName": "Project",
+      "compatibleTargetFramework": "windows"
+    }
+  }
+}

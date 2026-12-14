@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="global.json" />
+  </Folder>
+  <Project Path="EEP/EEP.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="EEP.Tests/EEP.Tests.csproj" />
+</Solution>
