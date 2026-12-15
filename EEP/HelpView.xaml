@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="EEP.HelpView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:EEP"
+    xmlns:controls="using:EEP.Controls">
+
+    <!-- Okno pomocy wzorowane na Neseser.Client/Views/HelpView: spis treści po lewej, rozdział po prawej. -->
+    <Grid x:Name="RootPanel">
+
+        <Grid.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Default">
+                        <SolidColorBrush x:Key="HelpContentBackgroundBrush" Color="#202020" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Light">
+                        <SolidColorBrush x:Key="HelpContentBackgroundBrush" Color="White" />
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
+            </ResourceDictionary>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <controls:AppTitleBar x:Name="TitleBarRow" Title="Pomoc" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Spis treści zostaje na Mice - tle okna. -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--
+                    Wizytówka programu jak "O programie" w Neseser: logo, przy nim nazwa,
+                    wersja i autor. Logo ma rozmiar wprost, bo plik jest większy.
+                -->
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,12,16,16">
+                    <Image Source="ms-appx:///Assets/logo.png" Width="48" Height="48" VerticalAlignment="Center" />
+
+                    <StackPanel VerticalAlignment="Center" Width="188">
+                        <TextBlock Text="Elektroniczna Ewidencja Przychodów"
+                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock x:Name="VersionText"
+                                   IsTextSelectionEnabled="True"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="Autor: Igor Stefaniak"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <AutoSuggestBox x:Name="SearchBox"
+                                Grid.Row="1"
+                                Margin="12,0,12,8"
+                                QueryIcon="Find"
+                                PlaceholderText="Szukaj w pomocy"
+                                TextMemberPath="Label"
+                                DisplayMemberPath="Label"
+                                AutomationProperties.Name="Szukaj w pomocy"
+                                TextChanged="SearchBox_TextChanged"
+                                SuggestionChosen="SearchBox_SuggestionChosen"
+                                QuerySubmitted="SearchBox_QuerySubmitted" />
+
+                <TextBlock Grid.Row="2"
+                           Text="Spis treści"
+                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                           Margin="16,8,16,8" />
+
+                <TreeView x:Name="TopicsTree"
+                          Grid.Row="3"
+                          Margin="4,0,4,8"
+                          SelectionMode="Single"
+                          SelectionChanged="TopicsTree_SelectionChanged"
+                          ItemInvoked="TopicsTree_ItemInvoked">
+                    <TreeView.ItemTemplate>
+                        <DataTemplate x:DataType="local:HelpTopic">
+                            <TreeViewItem Content="{x:Bind Label}"
+                                          ItemsSource="{x:Bind Children}"
+                                          IsExpanded="True" />
+                        </DataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </Grid>
+
+            <!-- Treść rozdziału na własnej powierzchni: Mica jest tłem okna, a nie tłem do czytania. -->
+            <Border Grid.Column="1"
+                    Background="{ThemeResource HelpContentBackgroundBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1,1,0,0"
+                    CornerRadius="8,0,0,0">
+
+                <ScrollViewer Padding="28,20,28,24">
+                    <StackPanel Spacing="12" MaxWidth="680" HorizontalAlignment="Left">
+
+                        <!-- Podsumowanie wyszukiwania - widoczne dopiero po szukaniu. -->
+                        <TextBlock x:Name="SearchStatus"
+                                   Visibility="Collapsed"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+
+                        <TextBlock x:Name="TopicTitle"
+                                   Style="{ThemeResource SubtitleTextBlockStyle}"
+                                   TextWrapping="Wrap" />
+
+                        <controls:MarkdownView x:Name="TopicBody" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

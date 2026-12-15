@@ -9,5 +9,7 @@
     <Compile Include="..\EEP\JpkEwp.cs" Link="JpkEwp.cs" />
     <Compile Include="..\EEP\UrzedySkarbowe.cs" Link="UrzedySkarbowe.cs" />
     <EmbeddedResource Include="..\EEP\Data\KodyUrzedowSkarbowych_v8-0E.xsd" LogicalName="KodyUrzedowSkarbowych.xsd" />
+    <Compile Include="..\EEP\HelpContent.cs" Link="HelpContent.cs" />
+    <EmbeddedResource Include="..\EEP\Pomoc.md" LogicalName="Pomoc.md" />
   </ItemGroup>
 </Project>

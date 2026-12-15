@@ -53,12 +53,6 @@
                                  Content="Dane"
                                  Checked="RibbonTab_Checked" />
 
-                    <RadioButton x:Name="HelpTab"
-                                 Style="{StaticResource RibbonTabStyle}"
-                                 GroupName="RibbonTabs"
-                                 Content="Pomoc"
-                                 Checked="RibbonTab_Checked" />
-
                 </StackPanel>
 
                 <!--
@@ -104,19 +98,24 @@
                     BorderThickness="1"
                     CornerRadius="{ThemeResource OverlayCornerRadius}">
 
-                <!-- Polecenia zakładki "Strona główna". -->
-                <StackPanel x:Name="HomePanel"
-                            VerticalAlignment="Center"
-                            Orientation="Horizontal"
-                            Spacing="4">
-                    <AppBarButton Icon="Document" Label="Nowy" Click="New_Click" />
-                    <AppBarButton Icon="OpenFile" Label="Otwórz" Click="Open_Click" />
-                    <AppBarButton Icon="Save" Label="Zapisz XML" Width="80" Click="Save_Click" />
-                    <AppBarSeparator />
-                    <AppBarButton Icon="Add" Label="Dodaj wiersz" Width="80" Click="AddRow_Click" />
-                    <AppBarButton x:Name="DeleteRowButton" Icon="Delete" Label="Usuń wiersz" Width="80"
-                                  IsEnabled="False" Click="DeleteRow_Click" />
-                </StackPanel>
+                <Grid>
+                    <!-- Polecenia zakładki "Strona główna". -->
+                    <StackPanel VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="4">
+                        <AppBarButton Icon="Document" Label="Nowy" Click="New_Click" />
+                        <AppBarButton Icon="OpenFile" Label="Otwórz" Click="Open_Click" />
+                        <AppBarButton Icon="Save" Label="Zapisz XML" Width="80" Click="Save_Click" />
+                        <AppBarSeparator />
+                        <AppBarButton Icon="Add" Label="Dodaj wiersz" Width="80" Click="AddRow_Click" />
+                        <AppBarButton x:Name="DeleteRowButton" Icon="Delete" Label="Usuń wiersz" Width="80"
+                                      IsEnabled="False" Click="DeleteRow_Click" />
+                    </StackPanel>
+
+                    <!-- Okno pomocy otwiera też F1 z każdej zakładki. -->
+                    <AppBarButton Icon="Help" Label="Pomoc" ToolTipService.ToolTip="Pomoc (F1)"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center" Click="Help_Click" />
+                </Grid>
             </Border>
         </Grid>
 
@@ -234,36 +233,6 @@
                 </StackPanel>
             </ScrollViewer>
         </NavigationView>
-
-        <!--
-            Zakładka "Pomoc": wizytówka programu jak "O programie" w Neseser (SettingsView) -
-            duże logo, przy nim nazwa, wersja i autor. Logo ma rozmiar wprost, bo plik jest większy.
-        -->
-        <StackPanel x:Name="HelpPage"
-                    Grid.Row="2"
-                    Visibility="Collapsed"
-                    Margin="36,24"
-                    Orientation="Horizontal"
-                    Spacing="20"
-                    VerticalAlignment="Top">
-
-            <Image Source="ms-appx:///Assets/logo.png"
-                   Width="72"
-                   Height="72"
-                   VerticalAlignment="Center" />
-
-            <StackPanel Spacing="2" VerticalAlignment="Center">
-                <TextBlock Text="EEP – Elektroniczna Ewidencja Przychodów"
-                           Style="{ThemeResource SubtitleTextBlockStyle}" />
-
-                <TextBlock x:Name="VersionText"
-                           IsTextSelectionEnabled="True"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-
-                <TextBlock Text="Autor: Igor Stefaniak"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
-        </StackPanel>
 
         <!-- Strona główna: tabela ewidencji i sumy. -->
         <!-- Boki jak u wstążki (12), żeby tabela stała w jednej linii z jej powierzchnią. -->

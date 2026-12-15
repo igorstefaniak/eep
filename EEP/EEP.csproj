@@ -27,7 +27,7 @@
     <_EepRevisionNumber Condition="$(_EepRevisionIndex) &gt; 0">$(_EepRevisionIndex)</_EepRevisionNumber>
     <_EepRevisionNumber Condition="'$(_EepRevisionNumber)' == ''">0</_EepRevisionNumber>
     <Version>$(EepYear).$(EepMajor).$(EepMinor).$(_EepRevisionNumber)</Version>
-    <!-- Postać dla człowieka - pokazuje ją zakładka "Pomoc"; bez skrótu commita doklejanego przez SDK. -->
+    <!-- Postać dla człowieka - pokazuje ją okno pomocy; bez skrótu commita doklejanego przez SDK. -->
     <InformationalVersion>$(EepYear)-$(EepMajor).$(EepMinor).$(EepRevision)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 
@@ -54,6 +54,8 @@
   <ItemGroup>
     <!-- Słownik urzędów skarbowych MF; stała nazwa zasobu niezależna od nazwy pliku. -->
     <EmbeddedResource Include="Data\KodyUrzedowSkarbowych_v8-0E.xsd" LogicalName="KodyUrzedowSkarbowych.xsd" />
+    <!-- Treść okna pomocy: rozdziały to nagłówki Markdown. -->
+    <EmbeddedResource Include="Pomoc.md" LogicalName="Pomoc.md" />
   </ItemGroup>
 
   <Target Name="EepCheckVersion" BeforeTargets="BeforeBuild">

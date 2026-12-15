@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
@@ -59,10 +58,13 @@ public sealed partial class MainView : UserControl
         RibbonTabs.Loaded += (_, _) => UpdateIndicators(animate: false);
         RibbonTabs.SizeChanged += (_, _) => UpdateIndicators(animate: false);
 
-        // Wersja opisowa (26-1.0.a) z EEP.csproj - liczbowa nie zmieści litery rewizji.
-        VersionText.Text = "Wersja " + typeof(MainView).Assembly
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        // F1 z każdej zakładki, także z "Dane", gdzie wstążki z przyciskiem nie ma.
+        KeyboardAccelerator f1 = new() { Key = Windows.System.VirtualKey.F1 };
+        f1.Invoked += (_, args) => { args.Handled = true; Help_Click(this, new RoutedEventArgs()); };
+        KeyboardAccelerators.Add(f1);
     }
+
+    private void Help_Click(object sender, RoutedEventArgs e) => HelpView.Show(XamlRoot.RasterizationScale);
 
     public AppTitleBar TitleBar => TitleBarRow;
 
@@ -592,13 +594,12 @@ public sealed partial class MainView : UserControl
         if (_hover is null)
             return;
 
-        // Jak ustawienia w Neseser: "Dane" i "Pomoc" nie mają poleceń, więc wstążka znika.
+        // Jak ustawienia w Neseser: "Dane" nie mają poleceń, więc wstążka znika.
         bool isHome = ReferenceEquals(sender, HomeTab);
 
         RibbonSurface.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
         HomePage.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
-        DataPage.Visibility = ReferenceEquals(sender, DataTab) ? Visibility.Visible : Visibility.Collapsed;
-        HelpPage.Visibility = ReferenceEquals(sender, HelpTab) ? Visibility.Visible : Visibility.Collapsed;
+        DataPage.Visibility = isHome ? Visibility.Collapsed : Visibility.Visible;
 
         UpdateIndicators(animate: true);
     }
